@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lalgudi AC-143 · Electoral Map 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g900:#0c2318; --g700:#1b4d2e; --g600:#23673d; --g500:#2d844f; --g400:#3ea463; --g300:#68c287; --g100:#d4f0de; --g050:#f2fbf5;
+  --au:#c8a030; --au2:#e6bc52; --au4:rgba(200,160,48,.1);
+  --ink:#10180f; --ink2:#2e3d2c; --ink3:#617060; --ink4:#9bb09a;
+  --line:#ddeadf; --line2:#ecf5ee; --white:#fff;
+  --red:#bf3c3c;
+  --fh:'Outfit',sans-serif; --ft:'Noto Sans Tamil',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fh);background:#f0f4f1;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+
+/* TOP BAR */
+.topbar{height:48px;background:var(--g900);display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;flex-shrink:0;z-index:1000}
+.tb-brand{display:flex;align-items:center;gap:8px}
+.tb-dot{width:8px;height:8px;border-radius:50%;background:var(--g400)}
+.tb-title{font-size:.88rem;font-weight:800;color:#fff;letter-spacing:-.01em}
+.tb-right{display:flex;align-items:center;gap:.5rem}
+.tb-badge{background:var(--au);color:var(--g900);font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase}
+.tb-conf{font-size:.62rem;color:rgba(255,255,255,.35);letter-spacing:.07em;text-transform:uppercase}
+
+/* LAYER TOOLBAR */
+.toolbar{height:46px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1rem;gap:.35rem;flex-shrink:0;z-index:999;overflow-x:auto;flex-wrap:nowrap}
+.toolbar::-webkit-scrollbar{height:3px}.toolbar::-webkit-scrollbar-thumb{background:var(--g300)}
+.layer-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-family:var(--fh);font-size:.68rem;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:var(--white);color:var(--ink3);transition:all .18s;white-space:nowrap;user-select:none}
+.layer-btn.on{color:var(--white);border-color:transparent}
+.layer-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.lb-comm.on{background:var(--g600)}
+.lb-booth.on{background:#7b52c8}
+.lb-infra.on{background:#e07a20}
+.lb-heat.on{background:var(--red)}
+.lb-pins.on{background:#1a6fa8}
+.tb-sep{width:1px;height:20px;background:var(--line);flex-shrink:0;margin:0 .2rem}
+.reset-btn{margin-left:auto;flex-shrink:0;padding:5px 12px;border-radius:20px;font-family:var(--fh);font-size:.65rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--line2);color:var(--ink3);transition:all .15s;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.reset-btn:hover{background:var(--g050);border-color:var(--g400);color:var(--g600)}
+
+/* MAP */
+#map{flex:1;z-index:1}
+
+/* LEGEND */
+.legend{position:absolute;bottom:2rem;right:1rem;z-index:900;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;min-width:210px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.leg-title{font-family:var(--fh);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:.7rem;border-bottom:1px solid var(--line);padding-bottom:.5rem}
+.leg-section{margin-bottom:.7rem}
+.leg-sec-title{font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:.35rem}
+.leg-item{display:flex;align-items:center;gap:7px;padding:.22rem 0;font-size:.72rem;color:var(--ink2)}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.leg-bubble{border-radius:50%;background:rgba(123,82,200,.2);border:2px solid #7b52c8;flex-shrink:0}
+
+/* STAT PANEL */
+.stat-panel{position:absolute;top:.8rem;left:.8rem;z-index:900;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem;width:200px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.sp-title{font-family:var(--fh);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:.6rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+.sp-row{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0;border-bottom:1px dashed var(--line)}
+.sp-row:last-child{border-bottom:none}
+.sp-lbl{font-size:.65rem;color:var(--ink3)}
+.sp-val{font-family:var(--fh);font-size:.75rem;font-weight:700;color:var(--ink)}
+.sp-val.g{color:var(--g600)}.sp-val.r{color:var(--red)}.sp-val.au{color:var(--au)}
+
+/* LANGUAGE TOGGLE */
+.lang-wrap{position:absolute;top:.8rem;right:.8rem;z-index:900;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--white);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.lb2{padding:5px 13px;font-family:var(--fh);font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:none;background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s}
+.lb2.on{background:var(--g700);color:#fff}
+
+/* LEAFLET POPUP OVERRIDES */
+.leaflet-popup-content-wrapper{border-radius:10px!important;box-shadow:0 6px 24px rgba(0,0,0,.14)!important;border:1px solid var(--line)!important;padding:0!important}
+.leaflet-popup-content{margin:0!important;min-width:220px!important}
+.leaflet-popup-tip-container{display:none}
+.pop-head{padding:.75rem 1rem .5rem;border-bottom:1px solid var(--line)}
+.pop-head-name{font-family:var(--fh);font-size:.88rem;font-weight:800;color:var(--ink)}
+.pop-head-sub{font-size:.65rem;color:var(--ink3);margin-top:1px}
+.pop-body{padding:.55rem 1rem .8rem}
+.pop-row{display:flex;justify-content:space-between;padding:.22rem 0;border-bottom:1px dashed var(--line);font-size:.72rem}
+.pop-row:last-child{border-bottom:none;padding-bottom:0}
+.pop-lbl{color:var(--ink3)}.pop-val{font-weight:700;color:var(--ink)}
+.pop-val.g{color:var(--g600)}.pop-val.r{color:var(--red)}.pop-val.au{color:var(--au)}
+.pop-bar-row{margin:.45rem 0 .15rem}
+.pop-bar-lbl{display:flex;justify-content:space-between;font-size:.65rem;margin-bottom:.22rem}
+.pop-bar-lbl span{color:var(--ink3)}.pop-bar-lbl strong{color:var(--ink);font-weight:700}
+.pop-bar-track{height:7px;background:var(--line);border-radius:20px;overflow:hidden}
+.pop-bar-fill{height:100%;border-radius:20px}
+.pb-g{background:linear-gradient(90deg,var(--g600),var(--g400))}
+.pb-r{background:linear-gradient(90deg,#bf3c3c,#e06060)}
+.pb-au{background:linear-gradient(90deg,var(--au),var(--au2))}
+.pb-ink{background:linear-gradient(90deg,var(--ink3),var(--ink4))}
+.pop-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-family:var(--fh);font-size:.59rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:3px;margin-top:3px}
+.pt-g{background:var(--g100);color:var(--g700)}.pt-au{background:var(--au4);color:#7a5f10}.pt-r{background:rgba(191,60,60,.09);color:var(--red)}
+
+/* INFRA POPUP */
+.infra-pop{padding:.8rem 1rem}
+.infra-pop-title{font-family:var(--fh);font-size:.85rem;font-weight:800;color:var(--ink);margin-bottom:.3rem}
+.infra-pop-type{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;display:inline-block;margin-bottom:.5rem}
+.infra-pop-desc{font-size:.74rem;color:var(--ink2);line-height:1.55}
+.infra-pop-status{margin-top:.5rem;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block}
+
+/* BOTTOM INFO BAR */
+.infobar{height:30px;background:var(--g900);display:flex;align-items:center;padding:0 1.2rem;gap:1.5rem;flex-shrink:0;z-index:1000}
+.ib-item{font-size:.62rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:5px}
+.ib-item strong{color:rgba(255,255,255,.7);font-weight:600}
+.ib-sep{width:1px;height:12px;background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-dot"></div>
+    <span class="tb-title" id="tb-t">Lalgudi AC-143 · Electoral Field Map 2026</span>
+  </div>
+  <div class="tb-right">
+    <span class="tb-conf" id="tb-c">Confidential · AIADMK NDA</span>
+    <span class="tb-badge">23 Apr 2026</span>
+  </div>
+</div>
+
+<!-- LAYER TOOLBAR -->
+<div class="toolbar">
+  <button class="layer-btn lb-comm on" onclick="toggleLayer('comm',this)" id="btn-comm">
+    <div class="dot" style="background:var(--g500)"></div>
+    <span class="e">Community Zones</span><span class="t" style="font-family:var(--ft);display:none">சமூக மண்டலங்கள்</span>
+  </button>
+  <button class="layer-btn lb-booth" onclick="toggleLayer('booth',this)" id="btn-booth">
+    <div class="dot" style="background:#7b52c8"></div>
+    <span class="e">Booth Priority</span><span class="t" style="font-family:var(--ft);display:none">சாவடி முன்னுரிமை</span>
+  </button>
+  <button class="layer-btn lb-heat" onclick="toggleLayer('heat',this)" id="btn-heat">
+    <div class="dot" style="background:var(--red)"></div>
+    <span class="e">Vote Affinity Heat</span><span class="t" style="font-family:var(--ft);display:none">வாக்கு வெப்ப வரைபடம்</span>
+  </button>
+  <button class="layer-btn lb-infra on" onclick="toggleLayer('infra',this)" id="btn-infra">
+    <div class="dot" style="background:#e07a20"></div>
+    <span class="e">Infrastructure Issues</span><span class="t" style="font-family:var(--ft);display:none">உள்கட்டமைப்பு</span>
+  </button>
+  <button class="layer-btn lb-pins on" onclick="toggleLayer('pins',this)" id="btn-pins">
+    <div class="dot" style="background:#1a6fa8"></div>
+    <span class="e">Villages & Towns</span><span class="t" style="font-family:var(--ft);display:none">கிராமங்கள்</span>
+  </button>
+  <div class="tb-sep"></div>
+  <button class="reset-btn" onclick="resetView()">⌖ Reset View</button>
+</div>
+
+<!-- MAP -->
+<div id="map"></div>
+
+<!-- STAT PANEL -->
+<div class="stat-panel">
+  <div class="sp-title" id="sp-t">Constituency Stats</div>
+  <div class="sp-row"><span class="sp-lbl">Electorate</span><span class="sp-val">2,18,131</span></div>
+  <div class="sp-row"><span class="sp-lbl">2021 Turnout</span><span class="sp-val">79.56%</span></div>
+  <div class="sp-row"><span class="sp-lbl">DMK 2021</span><span class="sp-val r">84,914</span></div>
+  <div class="sp-row"><span class="sp-lbl">AIADMK 2021</span><span class="sp-val g">67,965</span></div>
+  <div class="sp-row"><span class="sp-lbl">NTK Pool</span><span class="sp-val au">16,248</span></div>
+  <div class="sp-row"><span class="sp-lbl">Gap to Close</span><span class="sp-val r">16,949</span></div>
+  <div class="sp-row"><span class="sp-lbl">Booths</span><span class="sp-val">300</span></div>
+  <div class="sp-row"><span class="sp-lbl" id="sp-cand-l">Candidate</span><span class="sp-val g" style="font-size:.65rem">Dr. Leema Rose Martin</span></div>
+</div>
+
+<!-- LANGUAGE TOGGLE -->
+<div class="lang-wrap">
+  <button class="lb2 on" onclick="setLang('en')">EN</button>
+  <button class="lb2" onclick="setLang('ta')">தமிழ்</button>
+</div>
+
+<!-- LEGEND -->
+<div class="legend" id="legend">
+  <div class="leg-title" id="leg-t">Map Legend</div>
+
+  <div class="leg-section" id="leg-comm">
+    <div class="leg-sec-title">Community Zones</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(46,132,79,.18);border:1.5px solid rgba(46,132,79,.5)"></div> Muthuraja Belt</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(200,160,48,.18);border:1.5px solid rgba(200,160,48,.5)"></div> Udaiyar / DMK Zone</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(26,111,168,.15);border:1.5px solid rgba(26,111,168,.45)"></div> Christian Concentration</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(191,60,60,.12);border:1.5px solid rgba(191,60,60,.38)"></div> Dalit/SC Hamlet Belt</div>
+  </div>
+
+  <div class="leg-section" id="leg-booth" style="display:none">
+    <div class="leg-sec-title">Booth Priority Bubbles</div>
+    <div class="leg-item"><div class="leg-bubble" style="width:18px;height:18px;background:rgba(123,82,200,.25)"></div> Large = High priority</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#7b52c8;opacity:.9"></div> AIADMK Stronghold</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#e07a20;opacity:.9"></div> Swing Booth</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#bf3c3c;opacity:.9"></div> DMK Stronghold</div>
+  </div>
+
+  <div class="leg-section" id="leg-heat" style="display:none">
+    <div class="leg-sec-title">Vote Affinity Heat</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(46,132,79,.35)"></div> AIADMK lean (&gt;55%)</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(255,165,0,.35)"></div> Swing zone (45–55%)</div>
+    <div class="leg-item"><div class="leg-sq" style="background:rgba(191,60,60,.35)"></div> DMK lean (&gt;55%)</div>
+  </div>
+
+  <div class="leg-section" id="leg-infra">
+    <div class="leg-sec-title">Infrastructure Issues</div>
+    <div class="leg-item"><span style="font-size:.9rem">🌉</span> Missing bridge</div>
+    <div class="leg-item"><span style="font-size:.9rem">🚆</span> Railway demand</div>
+    <div class="leg-item"><span style="font-size:.9rem">🛣️</span> Road gap / hamlet</div>
+    <div class="leg-item"><span style="font-size:.9rem">💧</span> Water / irrigation</div>
+  </div>
+</div>
+
+<!-- BOTTOM INFO BAR -->
+<div class="infobar">
+  <div class="ib-item" id="ib1"><strong>Lalgudi AC-143</strong> · Tiruchirappalli District · Tamil Nadu</div>
+  <div class="ib-sep"></div>
+  <div class="ib-item" id="ib2">Centre: <strong>10.879°N, 78.812°E</strong></div>
+  <div class="ib-sep"></div>
+  <div class="ib-item" id="ib3">⚠️ <strong>Approximate boundaries</strong> — for campaign planning only · Not official ECI data</div>
+  <div class="ib-sep"></div>
+  <div class="ib-item"><strong>Zoom:</strong> scroll or pinch</div>
+</div>
+
+<script>
+// ─── LANGUAGE ────────────────────────────────────────────────────────────────
+const LANG = {
+  en: {
+    tb:'Lalgudi AC-143 · Electoral Field Map 2026',
+    conf:'Confidential · AIADMK NDA',
+    spT:'Constituency Stats',
+    spCand:'Candidate',
+    legT:'Map Legend',
+    ib1:'Lalgudi AC-143 · Tiruchirappalli District · Tamil Nadu',
+    ib2:'Centre: 10.879°N, 78.812°E',
+    ib3:'⚠️ Approximate boundaries — for campaign planning only'
+  },
+  ta: {
+    tb:'லால்குடி 143 · தேர்தல் வரைபடம் 2026',
+    conf:'இரகசியம் · அதிமுக NDA',
+    spT:'தொகுதி தகவல்',
+    spCand:'வேட்பாளர்',
+    legT:'வரைபட விளக்கம்',
+    ib1:'லால்குடி 143 · திருச்சிராப்பள்ளி மாவட்டம்',
+    ib2:'மையம்: 10.879°N, 78.812°E',
+    ib3:'⚠️ தோராயமான எல்லைகள் — பிரச்சார திட்டமிடல் மட்டும்'
+  }
+};
+let currentLang = 'en';
+function setLang(l) {
+  currentLang = l;
+  document.querySelectorAll('.lb2').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.lb2')[l==='en'?0:1].classList.add('on');
+  document.querySelectorAll('.e').forEach(el=>el.style.display=l==='en'?'':'none');
+  document.querySelectorAll('.t').forEach(el=>el.style.display=l==='ta'?'':'none');
+  const d = LANG[l];
+  document.getElementById('tb-t').textContent = d.tb;
+  document.getElementById('tb-c').textContent = d.conf;
+  document.getElementById('sp-t').textContent = d.spT;
+  document.getElementById('sp-cand-l').textContent = d.spCand;
+  document.getElementById('leg-t').textContent = d.legT;
+  document.getElementById('ib1').innerHTML = `<strong>${d.ib1.split('·')[0].trim()}</strong> · ${d.ib1.split('·').slice(1).join('·')}`;
+  document.getElementById('ib3').textContent = d.ib3;
+  // re-render labels on map
+  updateMapLabels();
+}
+
+// ─── MAP INIT ────────────────────────────────────────────────────────────────
+const CENTER = [10.879, 78.812];
+const map = L.map('map', {
+  center: CENTER, zoom: 12,
+  zoomControl: false
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '©OpenStreetMap ©CartoDB',
+  maxZoom: 18
+}).addTo(map);
+
+L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+// KEY VILLAGES / TOWNS — real coordinates
+const VILLAGES = [
+  { id:'lalgudi',   name:'Lalgudi Town',      tname:'லால்குடி நகரம்',   lat:10.879, lng:78.812, type:'town',
+    pop:36000, booths:42, dominant:'Udaiyar/Muthuraja',
+    aiadmk:38, dmk:50, ntk:9, others:3,
+    target:45, issue:'Municipal roads, Vaigai Express halt',
+    desc_e:'Headquarters town. High Udaiyar concentration. IJK-DMK alliance historically strong here.',
+    desc_t:'தலைமையகம். உடையார் செறிவு அதிகம்.' },
+
+  { id:'kumulur',   name:'Kumulur',            tname:'குமுளூர்',          lat:10.870, lng:78.865, type:'village',
+    pop:3636, booths:5, dominant:'Muthuraja',
+    aiadmk:52, dmk:38, ntk:8, others:2,
+    target:62, issue:'Kollidam bridge, AEC&RI college area',
+    desc_e:'Agricultural Engineering College area. Muthuraja dominant. AIADMK-leaning. Kollidam bridge proximity makes this community emotionally charged.',
+    desc_t:'விவசாய பொறியியல் கல்லூரி பகுதி. முத்துராஜா ஆதிக்கம். கொள்ளிடம் பாலம் அருகில்.' },
+
+  { id:'koovur',    name:'Koovur',             tname:'கூவூர்',            lat:10.910, lng:78.820, type:'village',
+    pop:8500, booths:9, dominant:'Muthuraja',
+    aiadmk:55, dmk:36, ntk:7, others:2,
+    target:65, issue:'Koovur–Kilikoodu Kollidam bridge — 30km detour daily',
+    desc_e:'Koovur is the heart of the Kollidam bridge demand. Residents suffer a 30km daily detour. Strongest AIADMK-leaning village in the constituency.',
+    desc_t:'கொள்ளிடம் பாலம் கோரிக்கையின் மையம். தினமும் 30 கி.மீ. கூடுதல் பயணம்.' },
+
+  { id:'kilikoodu', name:'Kilikoodu',          tname:'கிலிகோடு',          lat:10.922, lng:78.833, type:'village',
+    pop:4200, booths:5, dominant:'Muthuraja',
+    aiadmk:54, dmk:37, ntk:7, others:2,
+    target:63, issue:'Kollidam bridge northern end — Koovur–Kilikoodu crossing',
+    desc_e:'North bank of Kollidam. Along with Koovur, the two villages most affected by the absent bridge. AIADMK opportunity here is very high.',
+    desc_t:'கொள்ளிடம் வடக்கு கரை. பாலம் இல்லாமல் மிகவும் பாதிக்கப்பட்ட கிராமம்.' },
+
+  { id:'pullambadi',name:'Pullambadi',         tname:'புள்ளம்படி',        lat:10.944, lng:78.864, type:'village',
+    pop:6800, booths:7, dominant:'Mixed',
+    aiadmk:42, dmk:44, ntk:10, others:4,
+    target:52, issue:'Pullambadi irrigation channel, agriculture support',
+    desc_e:'Pullambadi block HQ. Mixed community. Swing zone — NTK at 10% here. Railway station nearby.',
+    desc_t:'புள்ளம்படி வட்ட தலைமையகம். கலப்பு சமூகம். ஊஞ்சல் பகுதி.' },
+
+  { id:'pettavaithalai',name:'Pettavaithalai', tname:'பேட்டவைத்தாளை',    lat:10.860, lng:78.785, type:'village',
+    pop:9200, booths:10, dominant:'Christian/Dalit',
+    aiadmk:48, dmk:38, ntk:10, others:4,
+    target:68, issue:'Hamlet roads, cremation ground access, church schools',
+    desc_e:'Significant Christian and Dalit population. Dr. Leema Rose Martin\'s identity is a direct advantage here. Hamlet road pledge resonates strongly.',
+    desc_t:'கிறிஸ்தவர் மற்றும் தலித் செறிவு. டாக்டர் லீமா அடையாளம் இங்கே நேரடி சாதகம்.' },
+
+  { id:'manachanallur',name:'Manachanallur',   tname:'மணச்சனல்லூர்',      lat:10.853, lng:78.843, type:'town',
+    pop:14000, booths:14, dominant:'Muthuraja/Thevar',
+    aiadmk:50, dmk:40, ntk:8, others:2,
+    target:60, issue:'Cauvery water, sugarcane MSP, banana export',
+    desc_e:'Agricultural town. Muthuraja and Thevar farming community. Cauvery water the #1 issue. AIADMK competitive.',
+    desc_t:'விவசாய நகரம். முத்துராஜா, தேவர் சமூகம். காவிரி நீர் முதல் பிரச்னை.' },
+
+  { id:'kattur',    name:'Kattur',             tname:'கட்டூர்',            lat:10.870, lng:78.780, type:'village',
+    pop:5500, booths:6, dominant:'Dalit/SC',
+    aiadmk:42, dmk:42, ntk:13, others:3,
+    target:55, issue:'SC hamlet roads, SHG credit, cremation ground access',
+    desc_e:'High SC/Dalit concentration. Kattur railway station nearby. NTK at 13% — key swing target. Written AIADMK road pledge has strong resonance.',
+    desc_t:'SC/தலித் செறிவு. NTK 13% — முக்கிய ஊஞ்சல் பகுதி.' },
+
+  { id:'dalmiapuram',name:'Dalmiapuram',       tname:'டால்மியாபுரம்',      lat:10.900, lng:78.775, type:'town',
+    pop:11000, booths:12, dominant:'Mixed/Industrial',
+    aiadmk:40, dmk:46, ntk:10, others:4,
+    target:50, issue:'Industrial worker welfare, cement factory employment',
+    desc_e:'Industrial town — Dalmia Cement. Mixed worker population. DMK-leaning due to union influence. Hard to flip but valuable for turnout.',
+    desc_t:'தொழில்துறை நகரம். DMK சார்பு. தொழிலாளர் நலனே முக்கிய பிரச்னை.' },
+
+  { id:'thiruverumbur',name:'Thiruverumbur border',tname:'திருவெறும்பூர் எல்லை',lat:10.840,lng:78.800,type:'border',
+    pop:0, booths:0, dominant:'Border area',
+    aiadmk:0, dmk:0, ntk:0, others:0,
+    target:0, issue:'Constituency boundary with AC-142',
+    desc_e:'Southern boundary area bordering Thiruverumbur AC-142.',
+    desc_t:'திருவெறும்பூர் தொகுதி 142 எல்லை.' },
+
+  { id:'valadi',    name:'Valadi',             tname:'வாலடி',             lat:10.935, lng:78.790, type:'village',
+    pop:4800, booths:5, dominant:'Muslim',
+    aiadmk:35, dmk:50, ntk:8, others:7,
+    target:42, issue:'Local development, mosque welfare, NDA minority record',
+    desc_e:'Significant Muslim population. DMK-leaning. Not a priority flip target but important for turnout management and NOTA prevention.',
+    desc_t:'முஸ்லிம் செறிவு. DMK சார்பு. முன்னுரிமை இல்லை — திரட்சி முக்கியம்.' },
+
+  { id:'paramasivapuram',name:'Paramasivapuram',tname:'பரமசிவபுரம்',      lat:10.885, lng:78.828, type:'village',
+    pop:6200, booths:7, dominant:'Thevar',
+    aiadmk:56, dmk:34, ntk:7, others:3,
+    target:65, issue:'Sugarcane arrears, land records, Cauvery',
+    desc_e:'Thevar-dominant village. Bharathidasan University College campus. Strong AIADMK historical tie. Sugarcane arrears the burning issue.',
+    desc_t:'தேவர் ஆதிக்க கிராமம். கரும்பு நிலுவை முக்கிய பிரச்னை.' },
+];
+
+// INFRASTRUCTURE ISSUES
+const INFRA = [
+  { lat:10.916, lng:78.826, type:'bridge', icon:'🌉',
+    title_e:'Koovur–Kilikoodu Kollidam Bridge', title_t:'கூவூர்–கிலிகோடு பாலம்',
+    status:'MISSING', color:'#bf3c3c',
+    desc_e:'Proposed bridge unbuilt for 20+ years. Residents travel 30km+ extra daily crossing Kollidam. NDA AIADMK+BJP commitment: submit Central road file within 15 days of government formation.',
+    desc_t:'20+ ஆண்டுகளாக கட்டப்படாத பாலம். தினமும் 30+ கி.மீ. கூடுதல் பயணம்.' },
+
+  { lat:10.874, lng:78.856, type:'railway', icon:'🚆',
+    title_e:'Lalgudi Railway Station — Vaigai Express Halt Demand', title_t:'லால்குடி ரயில் நிலையம் — வைகை நிறுத்தம்',
+    status:'UNFULFILLED', color:'#e07a20',
+    desc_e:'Town of 36,000+ with no express train halt. Vaigai Express passes without stopping. Only NDA alliance can petition Railway Ministry — DMK as state party cannot.',
+    desc_t:'36,000+ மக்கள் நகரில் வைகை எக்ஸ்பிரஸ் நிறுத்தமில்லை. NDA மட்டுமே ரயில்வே அமைச்சகத்தில் மனு தாக்கல் செய்யலாம்.' },
+
+  { lat:10.850, lng:78.795, type:'road', icon:'🛣️',
+    title_e:'Pettavaithalai Dalit Hamlet Roads', title_t:'பேட்டவைத்தாளை தலித் குடியிருப்பு சாலைகள்',
+    status:'MISSING', color:'#bf3c3c',
+    desc_e:'Multiple Dalit hamlets lack paved roads to cremation grounds. AIADMK written commitment: tar road to every identified hamlet within 12 months of government formation.',
+    desc_t:'பல தலித் குடியிருப்புகளில் இடுகாட்டுக்கு தார் சாலை இல்லை. அதிமுக 12 மாத உறுதி.' },
+
+  { lat:10.853, lng:78.840, type:'water', icon:'💧',
+    title_e:'Cauvery Water Distribution — Manachanallur', title_t:'காவிரி நீர் பிரிவு — மணச்சனல்லூர்',
+    status:'CRISIS', color:'#1a6fa8',
+    desc_e:'Cauvery water shortfall critically affecting paddy, banana, and sugarcane farming. Pending crop insurance claims uncleared by DMK. AIADMK: Day 1 Cauvery advocacy + insurance clearance.',
+    desc_t:'காவிரி நீர் பற்றாக்குறை நெல், வாழை, கரும்பு விவசாயத்தை கடுமையாக பாதிக்கிறது.' },
+
+  { lat:10.880, lng:78.770, type:'road', icon:'🛣️',
+    title_e:'Kattur Hamlet — SC Colony Access Road', title_t:'கட்டூர் SC குடியிருப்பு சாலை',
+    status:'MISSING', color:'#bf3c3c',
+    desc_e:'SC colony lacks proper access road. Key Dalit hamlet in Kattur area. Part of AIADMK\'s signed written commitment on hamlet infrastructure.',
+    desc_t:'SC குடியிருப்புக்கு சரியான சாலை இல்லை. அதிமுக எழுத்துமூல உறுதி.' },
+
+  { lat:10.940, lng:78.855, type:'water', icon:'💧',
+    title_e:'Pullambadi Irrigation Channel', title_t:'புள்ளம்படி பாசன கால்வாய்',
+    status:'MAINTENANCE', color:'#1a6fa8',
+    desc_e:'Pullambadi irrigation channel serves farming communities in northern Lalgudi. Maintenance deficit affecting kharif season irrigation.',
+    desc_t:'வடக்கு லால்குடி விவசாயிகளுக்கு பாசன கால்வாய் பராமரிப்பு பற்றாக்குறை.' },
+];
+
+// COMMUNITY ZONES (approximate polygons)
+const COMM_ZONES = [
+  // Muthuraja belt — north (Koovur, Kilikoodu, Kumulur)
+  { name_e:'Muthuraja Farming Belt', name_t:'முத்துராஜா விவசாய பகுதி',
+    color:'rgba(46,132,79,0.15)', border:'rgba(46,132,79,0.5)',
+    coords:[[10.895,78.795],[10.930,78.798],[10.950,78.838],[10.945,78.875],[10.915,78.880],[10.888,78.858],[10.882,78.830],[10.895,78.795]],
+    desc_e:'Dominant Muthuraja community. Kollidam bridge + Cauvery water are core issues. AIADMK competitive. T.Rajaram network active.',
+    desc_t:'முத்துராஜா ஆதிக்கம். கொள்ளிடம் பாலம் + காவிரி நீர் முக்கிய பிரச்னை.' },
+
+  // Udaiyar / DMK zone — Lalgudi town center
+  { name_e:'Udaiyar / DMK Core Zone', name_t:'உடையார் / DMK மண்டலம்',
+    color:'rgba(200,160,48,0.15)', border:'rgba(200,160,48,0.5)',
+    coords:[[10.868,78.798],[10.892,78.800],[10.892,78.828],[10.870,78.830],[10.858,78.820],[10.862,78.800],[10.868,78.798]],
+    desc_e:'Udaiyar-dominant zone centred on Lalgudi town. DMK–IJK alliance stronghold. Soundara Pandian\'s personal base. Hardest area for AIADMK.',
+    desc_t:'உடையார் ஆதிக்க மண்டலம். DMK–IJK கூட்டணி கோட்டை. சவுண்டர பாண்டியன் தனிப்பட்ட தளம்.' },
+
+  // Christian concentration — Pettavaithalai area
+  { name_e:'Christian Community Zone', name_t:'கிறிஸ்தவ சமூக மண்டலம்',
+    color:'rgba(26,111,168,0.12)', border:'rgba(26,111,168,0.4)',
+    coords:[[10.848,78.770],[10.870,78.772],[10.875,78.798],[10.860,78.800],[10.848,78.790],[10.842,78.778],[10.848,78.770]],
+    desc_e:'~18% Christian population concentrated in Pettavaithalai and Kattur areas. Dr. Leema Rose Martin\'s identity is a direct mobilisation lever here.',
+    desc_t:'~18% கிறிஸ்தவ மக்கள்தொகை. டாக்டர் லீமா அடையாளம் நேரடி ஊக்கி.' },
+
+  // Dalit/SC hamlet belt
+  { name_e:'Dalit / SC Hamlet Belt', name_t:'தலித் / SC குடியிருப்பு பகுதி',
+    color:'rgba(191,60,60,0.1)', border:'rgba(191,60,60,0.35)',
+    coords:[[10.838,78.783],[10.856,78.788],[10.862,78.810],[10.845,78.815],[10.832,78.805],[10.830,78.792],[10.838,78.783]],
+    desc_e:'20.95% SC population in dispersed hamlets. Key issues: cremation ground roads, SHG credit, Amma Dalit welfare restoration. NTK voters concentrated here.',
+    desc_t:'20.95% SC மக்கள்தொகை. இடுகாடு சாலைகள், SHG கடன் முக்கிய பிரச்னை.' },
+
+  // Thevar agricultural zone
+  { name_e:'Thevar Agricultural Zone', name_t:'தேவர் விவசாய மண்டலம்',
+    color:'rgba(108,60,168,0.1)', border:'rgba(108,60,168,0.35)',
+    coords:[[10.838,78.828],[10.860,78.828],[10.872,78.848],[10.862,78.858],[10.842,78.852],[10.835,78.840],[10.838,78.828]],
+    desc_e:'Thevar community farming zone. Sugarcane MSP, Cauvery allocation, banana export support are top demands. Historically AIADMK-aligned (Jayalalithaa trust).',
+    desc_t:'தேவர் சமூக விவசாய மண்டலம். கரும்பு MSP, காவிரி நீர் முக்கிய கோரிக்கை.' },
+];
+
+// BOOTH PRIORITY DATA — sample booths across constituency
+const BOOTHS = [
+  {lat:10.878,lng:78.813,name:'Booth 12 — Lalgudi Centre',   priority:78,affinity:'swing',  aiadmk:42,dmk:48,voters:720},
+  {lat:10.885,lng:78.808,name:'Booth 8 — Lalgudi North',     priority:65,affinity:'dmk',   aiadmk:36,dmk:54,voters:650},
+  {lat:10.870,lng:78.818,name:'Booth 15 — Lalgudi South',    priority:72,affinity:'swing',  aiadmk:46,dmk:44,voters:690},
+  {lat:10.872,lng:78.867,name:'Booth 48 — Kumulur',          priority:88,affinity:'aiadmk', aiadmk:55,dmk:35,voters:580},
+  {lat:10.910,lng:78.820,name:'Booth 62 — Koovur',           priority:93,affinity:'aiadmk', aiadmk:58,dmk:32,voters:620},
+  {lat:10.922,lng:78.832,name:'Booth 67 — Kilikoodu',        priority:91,affinity:'aiadmk', aiadmk:56,dmk:34,voters:540},
+  {lat:10.855,lng:78.786,name:'Booth 22 — Pettavaithalai',   priority:84,affinity:'aiadmk', aiadmk:50,dmk:36,voters:680},
+  {lat:10.870,lng:78.782,name:'Booth 18 — Kattur',           priority:80,affinity:'swing',  aiadmk:44,dmk:42,voters:660},
+  {lat:10.898,lng:78.779,name:'Booth 35 — Dalmiapuram',      priority:60,affinity:'dmk',   aiadmk:38,dmk:48,voters:740},
+  {lat:10.854,lng:78.842,name:'Booth 78 — Manachanallur E',  priority:82,affinity:'aiadmk', aiadmk:52,dmk:38,voters:600},
+  {lat:10.848,lng:78.834,name:'Booth 75 — Manachanallur W',  priority:77,affinity:'swing',  aiadmk:48,dmk:42,voters:580},
+  {lat:10.884,lng:78.830,name:'Booth 55 — Paramasivapuram',  priority:86,affinity:'aiadmk', aiadmk:57,dmk:33,voters:520},
+  {lat:10.943,lng:78.862,name:'Booth 95 — Pullambadi',       priority:68,affinity:'swing',  aiadmk:44,dmk:44,voters:630},
+  {lat:10.933,lng:78.792,name:'Booth 88 — Valadi',           priority:55,affinity:'dmk',   aiadmk:35,dmk:50,voters:560},
+  {lat:10.895,lng:78.852,name:'Booth 71 — Kumulur South',    priority:85,affinity:'aiadmk', aiadmk:54,dmk:36,voters:510},
+  {lat:10.905,lng:78.810,name:'Booth 58 — Koovur Rd',        priority:76,affinity:'swing',  aiadmk:47,dmk:43,voters:600},
+  {lat:10.862,lng:78.797,name:'Booth 5 — Town Hall',         priority:70,affinity:'dmk',   aiadmk:40,dmk:50,voters:710},
+  {lat:10.890,lng:78.795,name:'Booth 42 — NH227 Belt',       priority:73,affinity:'swing',  aiadmk:46,dmk:44,voters:580},
+];
+
+// HEAT ZONE DATA (simplified affinity rectangles)
+const HEAT_ZONES = [
+  // AIADMK lean zones
+  {bounds:[[10.900,78.795],[10.950,78.885]],color:'rgba(46,132,79,0.28)',label:'AIADMK Lean'},
+  {bounds:[[10.840,78.768],[10.870,78.800]],color:'rgba(46,132,79,0.22)',label:'AIADMK Lean'},
+  {bounds:[[10.845,78.825],[10.870,78.865]],color:'rgba(46,132,79,0.2)',label:'AIADMK Lean'},
+  // Swing zones
+  {bounds:[[10.870,78.795],[10.900,78.830]],color:'rgba(255,165,0,0.2)',label:'Swing Zone'},
+  {bounds:[[10.875,78.840],[10.910,78.895]],color:'rgba(255,165,0,0.18)',label:'Swing Zone'},
+  // DMK lean zones
+  {bounds:[[10.858,78.798],[10.892,78.835]],color:'rgba(191,60,60,0.2)',label:'DMK Lean'},
+  {bounds:[[10.920,78.775],[10.950,78.805]],color:'rgba(191,60,60,0.18)',label:'DMK Lean'},
+];
+
+// ─── LAYER GROUPS ────────────────────────────────────────────────────────────
+const layers = { comm:L.layerGroup(), booth:L.layerGroup(), heat:L.layerGroup(), infra:L.layerGroup(), pins:L.layerGroup() };
+const layerState = { comm:true, booth:false, heat:false, infra:true, pins:true };
+
+function toggleLayer(key, btn) {
+  layerState[key] = !layerState[key];
+  btn.classList.toggle('on', layerState[key]);
+  // Update legend
+  const legMap = {comm:'leg-comm',booth:'leg-booth',heat:'leg-heat',infra:'leg-infra'};
+  if(legMap[key]) document.getElementById(legMap[key]).style.display = layerState[key] ? '' : 'none';
+  if(layerState[key]) layers[key].addTo(map); else map.removeLayer(layers[key]);
+}
+
+// ─── COMMUNITY ZONES ────────────────────────────────────────────────────────
+COMM_ZONES.forEach(z => {
+  const poly = L.polygon(z.coords, {
+    color: z.border, fillColor: z.color.replace('rgba','rgba').replace(',0.',',0.'),
+    fillOpacity: 1, weight: 1.5, dashArray: '4,3'
+  });
+  poly.bindTooltip(`<div style="font-family:var(--fh);font-size:.72rem;font-weight:700;padding:3px 6px">${currentLang==='ta'?z.name_t:z.name_e}</div>`, {sticky:true, className:''});
+  poly.on('click', () => {
+    const nm = currentLang==='ta'?z.name_t:z.name_e;
+    const desc = currentLang==='ta'?z.desc_t:z.desc_e;
+    L.popup({className:'',maxWidth:280}).setLatLng(z.coords[0]).setContent(`
+      <div class="pop-head"><div class="pop-head-name">${nm}</div><div class="pop-head-sub">Community Zone</div></div>
+      <div class="pop-body"><div style="font-size:.76rem;color:var(--ink2);line-height:1.55">${desc}</div></div>
+    `).openOn(map);
+  });
+  layers.comm.addLayer(poly);
+});
+
+// ─── VILLAGE PINS ────────────────────────────────────────────────────────────
+function createVillageIcon(v) {
+  const isAIADMK = v.aiadmk > v.dmk;
+  const col = isAIADMK ? '#2d844f' : (v.dmk > v.aiadmk + 5 ? '#bf3c3c' : '#e07a20');
+  const sz = v.type === 'town' ? 13 : 9;
+  return L.divIcon({
+    html: `<div style="width:${sz*2}px;height:${sz*2}px;border-radius:50%;background:${col};border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:${sz*.7}px;color:white;font-weight:700"></div>`,
+    iconSize: [sz*2, sz*2], iconAnchor: [sz, sz], className: ''
+  });
+}
+
+VILLAGES.forEach(v => {
+  if(v.type === 'border') return;
+  const icon = createVillageIcon(v);
+  const marker = L.marker([v.lat, v.lng], {icon});
+  const nm = currentLang==='ta'?v.tname:v.name;
+  marker.bindTooltip(`<span style="font-family:var(--fh);font-size:.72rem;font-weight:700">${nm}</span>`, {direction:'top', className:''});
+  marker.on('click', () => {
+    const isAIADMK = v.aiadmk > v.dmk;
+    const nm2 = currentLang==='ta'?v.tname:v.name;
+    const desc = currentLang==='ta'?v.desc_t:v.desc_e;
+    L.popup({className:'', maxWidth:300}).setLatLng([v.lat,v.lng]).setContent(`
+      <div class="pop-head">
+        <div class="pop-head-name">${nm2}</div>
+        <div class="pop-head-sub">${v.type==='town'?'Town':'Village'} · ${v.booths} Booths · ${v.dominant}</div>
+      </div>
+      <div class="pop-body">
+        <div class="pop-bar-row">
+          <div class="pop-bar-lbl"><span>AIADMK</span><strong>${v.aiadmk}%</strong></div>
+          <div class="pop-bar-track"><div class="pop-bar-fill pb-g" style="width:${v.aiadmk}%"></div></div>
+        </div>
+        <div class="pop-bar-row">
+          <div class="pop-bar-lbl"><span>DMK</span><strong>${v.dmk}%</strong></div>
+          <div class="pop-bar-track"><div class="pop-bar-fill pb-r" style="width:${v.dmk}%"></div></div>
+        </div>
+        <div class="pop-bar-row">
+          <div class="pop-bar-lbl"><span>NTK / Others</span><strong>${v.ntk+v.others}%</strong></div>
+          <div class="pop-bar-track"><div class="pop-bar-fill pb-au" style="width:${v.ntk+v.others}%"></div></div>
+        </div>
+        <div class="pop-row"><span class="pop-lbl">Population</span><span class="pop-val">${v.pop.toLocaleString()}</span></div>
+        <div class="pop-row"><span class="pop-lbl">2026 Target</span><span class="pop-val g">${v.target}%</span></div>
+        <div class="pop-row" style="border:none"><span class="pop-lbl">Top Issue</span><span class="pop-val" style="font-size:.65rem;max-width:140px;text-align:right;line-height:1.3">${v.issue}</span></div>
+        <div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line);font-size:.72rem;color:var(--ink2);line-height:1.5">${desc}</div>
+      </div>
+    `).openOn(map);
+  });
+  // Add label
+  const labelIcon = L.divIcon({
+    html: `<div style="font-family:var(--fh);font-size:${v.type==='town'?'10':'9'}px;font-weight:${v.type==='town'?'700':'600'};color:${v.type==='town'?'#0c2318':'#2e3d2c'};background:rgba(255,255,255,0.85);padding:1px 4px;border-radius:3px;white-space:nowrap;pointer-events:none">${currentLang==='ta'?v.tname:v.name}</div>`,
+    iconSize: [0,0], iconAnchor: [0,-12], className:''
+  });
+  const labelMarker = L.marker([v.lat, v.lng], {icon: labelIcon, interactive: false});
+  layers.pins.addLayer(marker);
+  layers.pins.addLayer(labelMarker);
+});
+
+// ─── BOOTH PRIORITY BUBBLES ──────────────────────────────────────────────────
+BOOTHS.forEach(b => {
+  const r = 8 + (b.priority / 100) * 22;
+  const col = b.affinity === 'aiadmk' ? '#2d844f' : b.affinity === 'dmk' ? '#bf3c3c' : '#e07a20';
+  const circle = L.circleMarker([b.lat, b.lng], {
+    radius: r, color: col, fillColor: col, fillOpacity: 0.25, weight: 2
+  });
+  circle.bindTooltip(`<span style="font-family:var(--fh);font-size:.7rem;font-weight:700">${b.name} · Priority: ${b.priority}</span>`, {sticky:true});
+  circle.on('click', () => {
+    const afCol = b.affinity==='aiadmk'?'g':b.affinity==='dmk'?'r':'au';
+    const afLabel = b.affinity==='aiadmk'?'AIADMK Lean':b.affinity==='dmk'?'DMK Lean':'Swing Zone';
+    L.popup({className:'',maxWidth:260}).setLatLng([b.lat,b.lng]).setContent(`
+      <div class="pop-head">
+        <div class="pop-head-name">${b.name}</div>
+        <div class="pop-head-sub">Polling Booth · ${b.voters} registered voters</div>
+      </div>
+      <div class="pop-body">
+        <div class="pop-bar-row">
+          <div class="pop-bar-lbl"><span>AIADMK est.</span><strong>${b.aiadmk}%</strong></div>
+          <div class="pop-bar-track"><div class="pop-bar-fill pb-g" style="width:${b.aiadmk}%"></div></div>
+        </div>
+        <div class="pop-bar-row">
+          <div class="pop-bar-lbl"><span>DMK est.</span><strong>${b.dmk}%</strong></div>
+          <div class="pop-bar-track"><div class="pop-bar-fill pb-r" style="width:${b.dmk}%"></div></div>
+        </div>
+        <div class="pop-row"><span class="pop-lbl">Priority Score</span><span class="pop-val ${afCol}">${b.priority}/100</span></div>
+        <div class="pop-row" style="border:none"><span class="pop-lbl">Classification</span><span class="pop-val ${afCol}">${afLabel}</span></div>
+      </div>
+    `).openOn(map);
+  });
+  layers.booth.addLayer(circle);
+});
+
+// ─── HEAT ZONES ──────────────────────────────────────────────────────────────
+HEAT_ZONES.forEach(h => {
+  const rect = L.rectangle(h.bounds, {
+    color: 'transparent', fillColor: h.color, fillOpacity: 1, weight: 0
+  });
+  rect.bindTooltip(`<span style="font-family:var(--fh);font-size:.7rem;font-weight:600">${h.label}</span>`, {sticky:true});
+  layers.heat.addLayer(rect);
+});
+
+// ─── INFRASTRUCTURE MARKERS ──────────────────────────────────────────────────
+INFRA.forEach(inf => {
+  const infIcon = L.divIcon({
+    html: `<div style="font-size:1.4rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));cursor:pointer">${inf.icon}</div>`,
+    iconSize:[28,28], iconAnchor:[14,14], className:''
+  });
+  const statusColor = inf.status==='MISSING'?'#bf3c3c':inf.status==='UNFULFILLED'?'#e07a20':inf.status==='CRISIS'?'#1a6fa8':'#2d844f';
+  const marker = L.marker([inf.lat,inf.lng],{icon:infIcon});
+  marker.on('click',()=>{
+    const title = currentLang==='ta'?inf.title_t:inf.title_e;
+    const desc = currentLang==='ta'?inf.desc_t:inf.desc_e;
+    L.popup({className:'',maxWidth:290}).setLatLng([inf.lat,inf.lng]).setContent(`
+      <div class="infra-pop">
+        <div class="infra-pop-title">${inf.icon} ${title}</div>
+        <span class="infra-pop-type" style="background:${statusColor}22;color:${statusColor}">${inf.type.toUpperCase()}</span>
+        <div class="infra-pop-desc">${desc}</div>
+        <div class="infra-pop-status" style="background:${statusColor}18;color:${statusColor}">Status: ${inf.status}</div>
+      </div>
+    `).openOn(map);
+  });
+  layers.infra.addLayer(marker);
+  // Add pulsing ring for MISSING items
+  if(inf.status==='MISSING'||inf.status==='CRISIS') {
+    const pulse = L.circleMarker([inf.lat,inf.lng],{radius:18,color:statusColor,fillColor:'transparent',weight:1.5,opacity:.4,dashArray:'4,3'});
+    layers.infra.addLayer(pulse);
+  }
+});
+
+// ─── KOLLIDAM RIVER APPROXIMATE LINE ────────────────────────────────────────
+const kollidamLine = L.polyline([
+  [10.960,78.758],[10.952,78.775],[10.940,78.790],[10.928,78.810],[10.920,78.825],
+  [10.910,78.838],[10.900,78.850],[10.888,78.862],[10.875,78.872],[10.860,78.878]
+],{color:'#4a90d9',weight:3,opacity:.55,dashArray:'6,3'}).addTo(map);
+kollidamLine.bindTooltip('<span style="font-family:var(--fh);font-size:.72rem;font-weight:700;color:#1a5fa8">Kollidam River</span>',{sticky:true});
+
+// NH227 ROAD LINE
+const nh227 = L.polyline([
+  [10.830,78.808],[10.848,78.808],[10.865,78.810],[10.880,78.812],[10.895,78.812],[10.910,78.813],[10.928,78.813],[10.944,78.813]
+],{color:'#e07a20',weight:2.5,opacity:.55}).addTo(map);
+nh227.bindTooltip('<span style="font-family:var(--fh);font-size:.7rem;font-weight:700">NH-227 · National Highway</span>',{sticky:true});
+
+// NH227 label
+const nhLabel = L.divIcon({
+  html:'<div style="font-family:var(--fh);font-size:.62rem;font-weight:700;color:#e07a20;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:3px;white-space:nowrap">NH-227</div>',
+  iconSize:[0,0], className:''
+});
+L.marker([10.895,78.810],{icon:nhLabel,interactive:false}).addTo(map);
+
+// Kollidam label
+const kvLabel = L.divIcon({
+  html:'<div style="font-family:var(--fh);font-size:.62rem;font-weight:700;color:#4a90d9;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:3px;white-space:nowrap">Kollidam River</div>',
+  iconSize:[0,0], className:''
+});
+L.marker([10.930,78.815],{icon:kvLabel,interactive:false}).addTo(map);
+
+// ─── CONSTITUENCY BOUNDARY (approximate) ────────────────────────────────────
+const boundaryCoords = [
+  [10.830,78.758],[10.835,78.800],[10.832,78.840],[10.838,78.870],[10.850,78.895],
+  [10.868,78.902],[10.890,78.900],[10.910,78.898],[10.930,78.892],[10.950,78.878],
+  [10.962,78.858],[10.965,78.825],[10.958,78.790],[10.948,78.758],[10.928,78.748],
+  [10.908,78.745],[10.888,78.748],[10.870,78.748],[10.852,78.752],[10.838,78.758]
+];
+L.polygon(boundaryCoords,{
+  color:'#0c2318', fillColor:'transparent', weight:2.5, dashArray:'7,4', opacity:.7
+}).addTo(map).bindTooltip('<span style="font-family:var(--fh);font-size:.72rem;font-weight:700">Lalgudi AC-143 Boundary (approx.)</span>',{sticky:true});
+
+// ─── ACTIVATE INITIAL LAYERS ─────────────────────────────────────────────────
+layers.comm.addTo(map);
+layers.infra.addTo(map);
+layers.pins.addTo(map);
+
+// ─── RESET VIEW ──────────────────────────────────────────────────────────────
+function resetView() {
+  map.setView(CENTER, 12);
+}
+
+// ─── LABEL UPDATE ON LANG CHANGE ─────────────────────────────────────────────
+function updateMapLabels() {
+  // Layers are pre-built; full re-render on lang change not needed for map pins
+  // The popup content uses currentLang at click time
+}
+
+// ─── SCALE + ATTRIBUTION ────────────────────────────────────────────────────
+L.control.scale({position:'bottomleft', imperial:false}).addTo(map);
+
+// Close popups on map click
+map.on('click', () => map.closePopup());
+
+// ─── RESPONSIVE: force map resize on window change ───────────────────────────
+window.addEventListener('resize', () => map.invalidateSize());
+</script>
+</body>
+</html>
